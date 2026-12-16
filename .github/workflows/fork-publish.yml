@@ -64,6 +64,6 @@ jobs:
 
       - name: Publish custom package
         working-directory: dist/element-plus
-        run: npm publish --access public --tag webfanzc
+        run: pnpm publish --access public --tag webfanzc --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

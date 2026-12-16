@@ -41,13 +41,14 @@ git push origin v2.13.8-webfanzc.1
 
 tag 会触发 `.github/workflows/fork-publish.yml`。workflow 再次运行 Slider 测试，构建并发布主包，
 不会发布上游的 eslint-config 或 metadata 包。
+发布必须使用 `pnpm publish`，它会把依赖中的 `catalog:` 转换为真实版本；不要改用 `npm publish`。
 
 本地只验证发布产物时执行：
 
 ```bash
 TAG_VERSION=v2.13.8-webfanzc.1 pnpm fork:build
 cd dist/element-plus
-npm pack --dry-run
+pnpm pack
 ```
 
 ## 业务项目使用

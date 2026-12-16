@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-PACKAGE_NAME="${PACKAGE_NAME:-@webfanzc/element-plus}"
+PACKAGE_NAME="${PACKAGE_NAME:-element-plus}"
 TAG_VERSION="${TAG_VERSION:?Set TAG_VERSION, for example v2.13.7-webfanzc.1}"
 VERSION="${TAG_VERSION#v}"
 GIT_HEAD="${GIT_HEAD:-$(git rev-parse HEAD)}"

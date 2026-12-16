@@ -1,4 +1,4 @@
-name: Publish custom Element Plus
+name: Release custom Element Plus
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
 
       - run: pnpm exec vitest run packages/components/slider/__tests__/slider.test.tsx
 
-  publish:
+  publish-dist:
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -42,28 +42,32 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       - name: Resolve release version
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            echo "TAG_VERSION=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+            RELEASE_VERSION="$GITHUB_REF_NAME"
           else
-            echo "TAG_VERSION=$INPUT_VERSION" >> "$GITHUB_ENV"
+            RELEASE_VERSION="$INPUT_VERSION"
           fi
+          echo "TAG_VERSION=$RELEASE_VERSION" >> "$GITHUB_ENV"
           echo "GIT_HEAD=$GITHUB_SHA" >> "$GITHUB_ENV"
+          VERSION="${RELEASE_VERSION#v}"
+          UPSTREAM_VERSION="${VERSION%%-*}"
+          REVISION="${VERSION##*.}"
+          echo "DIST_TAG=v$UPSTREAM_VERSION-dist.$REVISION" >> "$GITHUB_ENV"
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Build custom package
+      - name: Build original-name package
         run: pnpm fork:build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
 
-      - name: Publish custom package
-        working-directory: dist/element-plus
-        run: pnpm publish --access public --tag webfanzc --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create dist tag
+        run: bash scripts/fork-dist-tag.sh
+
+      - name: Push dist tag
+        run: git push origin "$DIST_TAG"

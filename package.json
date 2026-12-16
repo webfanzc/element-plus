@@ -15,6 +15,8 @@
     "dev": "pnpm -C play dev",
     "gen": "bash ./scripts/gc.sh",
     "gen:version": "tsx scripts/gen-version.ts",
+    "fork:build": "bash ./scripts/fork-build.sh",
+    "fork:sync": "bash ./scripts/fork-sync.sh",
     "diff:table": "tsx scripts/build-table.ts",
     "update:version": "tsx scripts/update-version.ts",
     "locale:sync": "tsx scripts/sync-locale.ts && pnpm run locale:lint",

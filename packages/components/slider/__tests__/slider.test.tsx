@@ -753,6 +753,48 @@ describe('Slider', () => {
     expect(stops.length).toBe(9)
   })
 
+  it('marks reached by the current value', async () => {
+    const value = ref(50)
+    const marks = {
+      0: '0',
+      25: '25',
+      50: '50',
+      75: '75',
+      100: '100',
+    }
+    const wrapper = mount(() => (
+      <Slider v-model={value.value} marks={marks} show-stops />
+    ))
+
+    await nextTick()
+    expect(wrapper.findAll('.el-slider__marks-stop__reached').length).toBe(3)
+
+    value.value = 75
+    await nextTick()
+    expect(wrapper.findAll('.el-slider__marks-stop__reached').length).toBe(4)
+  })
+
+  it('emits change when a mark stop is pressed', async () => {
+    const onChange = vi.fn()
+    const marks = {
+      0: '0',
+      25: '25',
+      50: '50',
+      75: '75',
+      100: '100',
+    }
+    const wrapper = mount(() => (
+      <Slider modelValue={0} marks={marks} onChange={onChange} />
+    ))
+
+    await nextTick()
+    await wrapper.findAll('.el-slider__marks-stop')[3].trigger('mousedown')
+    await nextTick()
+
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalledWith(75)
+  })
+
   it('vertical mode', async () => {
     vi.useRealTimers()
     const value = ref(0)

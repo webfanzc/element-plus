@@ -1,0 +1,69 @@
+name: Publish custom Element Plus
+
+on:
+  push:
+    tags:
+      - 'v*-webfanzc.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version such as v2.13.7-webfanzc.1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec vitest run packages/components/slider/__tests__/slider.test.tsx
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Resolve release version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            echo "TAG_VERSION=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          else
+            echo "TAG_VERSION=$INPUT_VERSION" >> "$GITHUB_ENV"
+          fi
+          echo "GIT_HEAD=$GITHUB_SHA" >> "$GITHUB_ENV"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build custom package
+        run: pnpm fork:build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Publish custom package
+        working-directory: dist/element-plus
+        run: npm publish --access public --tag webfanzc
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

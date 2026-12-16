@@ -22,3 +22,4 @@ tmp
 .temp
 docs/.vitepress/cache
 .pnpm-store
+.codegraph/

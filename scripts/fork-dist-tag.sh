@@ -26,7 +26,7 @@ fi
 
 (
   cd dist/element-plus
-  pnpm pack --pack-destination "$WORK_DIR"
+  NPM_CONFIG_WORKSPACE_DIR="$(pwd)/../.." pnpm pack --pack-destination "$WORK_DIR"
 )
 
 tar -xzf "$WORK_DIR/element-plus-$VERSION.tgz" \

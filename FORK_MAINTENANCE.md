@@ -11,17 +11,24 @@
 - `2.13.7-webfanzc.2`：上游版本不变，只增加定制修复。
 - `2.13.8-webfanzc.1`：同步上游 2.13.8 后的第一个定制版本。
 
-不要重复使用已经存在的源码或 dist tag，也不再为每个上游版本创建长期分支。
+不要重复使用已经存在的源码或 dist tag，也不要重复发布已经存在的 npm 版本。
+不再为每个上游版本创建长期分支。
 
 ## 发布产物
 
-源码 tag 和 dist tag 分离：
+源码 tag 和发布产物分离：
 
 - 源码 tag `v2.13.7-webfanzc.3` 触发 CI。
-- CI 自动创建业务项目使用的 dist tag `v2.13.7-dist.3`。
-- dist tag 只包含构建后的 npm 包内容，依赖中的 `catalog:` 已转换为真实版本。
+- CI 自动创建业务项目使用的 GitHub dist tag `v2.13.7-dist.3`。
+- CI 同时把 `@webfanzc/element-plus` 发布到 npm，使用 `webfanzc` npm dist-tag。
+- GitHub dist tag 只包含构建后的原包名 npm 包内容，依赖中的 `catalog:` 已转换为真实版本。
 
-dist tag 不匹配源码 workflow 的触发规则，不会再次触发发布。
+GitHub dist tag 不匹配源码 workflow 的触发规则，不会再次触发发布。
+
+## 一次性配置
+
+在 GitHub 仓库的 Actions secrets 中配置 `NPM_TOKEN`。该 token 对应的 npm 账号必须有权发布
+`@webfanzc/element-plus`。业务项目使用下面的 GitHub dist tag 不需要 token。
 
 ## 同步上游
 
@@ -71,4 +78,5 @@ element-plus: github:webfanzc/element-plus#v2.13.8-dist.1
 ```
 
 现有组件、样式、Nuxt 模块和导入均无需修改。升级业务项目时只改 dist tag，然后执行
-`pnpm install` 更新 lockfile。
+`pnpm install` 更新 lockfile。npm 版本会同步发布，但业务项目仍使用上述 GitHub dist tag，
+避免 scoped npm alias 引入额外的 Nuxt 样式 transpile 配置。
